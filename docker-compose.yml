@@ -1,0 +1,34 @@
+services:
+  streamerbot:
+    build: .
+    image: streamerbot-web:latest
+    container_name: streamerbot
+    restart: unless-stopped
+    environment:
+      PUID: 1000                # owner of files in ./config on the host
+      PGID: 1000
+      VNC_PASSWORD: change-me   # password for the web UI (leave empty = no password)
+      VNC_RESOLUTION: 1600x900  # initial size; the browser window resizes it live
+      SB_VERSION: latest        # or a specific version like 1.0.7 (first install only)
+      TZ: Europe/Berlin
+    volumes:
+      - ./config:/config        # Wine prefix + Streamer.bot (settings, actions, logs)
+    ports:
+      - "6080:6080"             # web UI -> http://localhost:6080
+      - "8080:8080"             # Streamer.bot WebSocket server
+      - "7474:7474"             # Streamer.bot HTTP server
+      - "4242:4242/udp"         # Streamer.bot UDP server
+    extra_hosts:
+      # Reach OBS etc. on the Docker host as "host.docker.internal" (e.g. OBS WebSocket :4455)
+      - "host.docker.internal:host-gateway"
+    shm_size: "1gb"             # Firefox/WebView2 need more than the 64 MB default
+
+    # Linux only, alternative to "ports" + "extra_hosts": share the host network so
+    # OBS is reachable at 127.0.0.1 and the SB servers need no bind-address change.
+    # network_mode: host
+
+    # Optional: play Streamer.bot sounds on the host through PulseAudio/PipeWire.
+    # environment:
+    #   PULSE_SERVER: unix:/run/user/1000/pulse/native
+    # volumes:
+    #   - /run/user/1000/pulse/native:/run/user/1000/pulse/native
