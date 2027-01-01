@@ -1,5 +1,45 @@
 # Streamer.bot in Docker (browser UI)
 
+> [!WARNING]
+> **This project is archived and no longer maintained.**
+> Use [Streamerbot/docker](https://github.com/Streamerbot/docker) instead, which is maintained by a member of the
+> Streamer.bot team. See [Migrating](#migrating-to-streamerbotdocker) to take your settings with you.
+
+## Migrating to Streamerbot/docker
+
+1. Stop this container with `docker compose down`, and keep a copy of `./config/streamerbot`.
+2. In a new folder, download the new compose file:
+
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/Streamerbot/docker/main/compose.yml
+   ```
+
+3. Next to it, create `compose.override.yml` to import your existing data:
+
+   ```yaml
+   services:
+     streamerbot:
+       volumes:
+         - /path/to/StreamerBotDocker/config/streamerbot/data:/seed:ro
+   ```
+
+4. Run `docker compose up -d`. Files are only copied if they don't exist yet, so do this on the **first** start.
+   Once your actions and settings are there, delete `compose.override.yml` and run `docker compose up -d` again.
+
+Good to know:
+
+- You may have to log in to Twitch, YouTube and Kick again.
+- If your `./config` files don't belong to user ID 1000, the new container may not be able to read them.
+- The new compose file publishes the web UI and the WebSocket server, but not the HTTP (7474) and UDP (4242) servers.
+  It also doesn't set up `host.docker.internal`, which you need on Linux to reach OBS on the host.
+  Add these to `compose.override.yml` if you use them.
+- The web UI and WebSocket server get generated passwords by default, shown in `docker compose logs`.
+- There is no sound output.
+
+---
+
+The original documentation follows, for reference only.
+
 Run [Streamer.bot](https://streamer.bot) on Linux, or anywhere Docker runs, and use it from a web browser.
 You don't need to set up Wine, winetricks or .NET on the host.
 
